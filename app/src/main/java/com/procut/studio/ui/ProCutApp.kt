@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.MovieEdit
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -123,7 +123,7 @@ fun ProCutApp(vm: ProCutViewModel = viewModel()) {
                 NavigationBar(containerColor = SurfaceSlate) {
                     val items = listOf(
                         Triple(AppTab.CAMERA, "التصوير", Icons.Default.Videocam),
-                        Triple(AppTab.EDITOR, "المونتاج", Icons.Default.MovieEdit),
+                        Triple(AppTab.EDITOR, "المونتاج", Icons.Default.Movie),
                         Triple(AppTab.AUDIO, "الصوت", Icons.Default.GraphicEq),
                         Triple(AppTab.EXPORT, "التصدير", Icons.Default.SaveAlt)
                     )
