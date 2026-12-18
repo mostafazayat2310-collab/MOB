@@ -1,0 +1,62 @@
+name: Build ProCut Studio Mobile APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.7
+
+      - name: Download FFmpeg-Kit Full GPL AAR
+        run: |
+          mkdir -p app/libs
+          if [ ! -f app/libs/ffmpeg-kit-full-gpl.aar ] || [ $(stat -c%s app/libs/ffmpeg-kit-full-gpl.aar) -lt 1000000 ]; then
+            echo "Downloading ffmpeg-kit-full-gpl-6.0-2.LTS.aar..."
+            curl -fSL --retry 3 --retry-delay 3 \
+              -o app/libs/ffmpeg-kit-full-gpl.aar \
+              "https://artifactory.appodeal.com/appodeal-public/com/arthenica/ffmpeg-kit-full-gpl/6.0-2.LTS/ffmpeg-kit-full-gpl-6.0-2.LTS.aar"
+          fi
+          ls -lh app/libs/ffmpeg-kit-full-gpl.aar
+
+      - name: Verify bundled assets (IR / SFX / Stickers)
+        run: |
+          echo "IR WAVs: $(ls -1 app/src/main/assets/ir/*.wav | wc -l)"
+          echo "SFX WAVs: $(ls -1 app/src/main/assets/sfx/*.wav | wc -l)"
+          echo "Stickers: $(ls -1 app/src/main/assets/stickers/*.png | wc -l)"
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --stacktrace --no-daemon
+
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/ProCut-Studio-Mobile-v3.0.apk
+          ls -lh dist/
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProCut-Studio-Mobile-v3.0-APK
+          path: dist/ProCut-Studio-Mobile-v3.0.apk
+          retention-days: 30
